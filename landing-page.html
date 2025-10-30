@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מערכת מעקב בריאות וכושר</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .app-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .app-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .app-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #4CAF50, #2196F3, #FF9800, #9C27B0);
+        }
+        
+        .app-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .app-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .app-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .app-features {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+        
+        .app-features li {
+            padding: 5px 0;
+            color: #555;
+            position: relative;
+            padding-right: 20px;
+        }
+        
+        .app-features li::before {
+            content: '✓';
+            position: absolute;
+            right: 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .app-link {
+            display: inline-block;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .app-link:hover {
+            background: linear-gradient(45deg, #45a049, #4CAF50);
+            transform: scale(1.05);
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .footer h3 {
+            margin-bottom: 15px;
+        }
+        
+        .footer p {
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .apps-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .app-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 מערכת מעקב בריאות וכושר</h1>
+            <p>מערכת מקיפה למעקב אחר מדדי גוף, תזונה וכושר עם ניתוחים מתקדמים ותכנון תזונתי</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">16</div>
+                <div class="stat-label">אפליקציות מתמחות</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="last3DaysProteinAvg">--</div>
+                <div class="stat-label">ממוצע חלבון 3 ימים אחרונים</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="last3DaysCalorieAvg">--</div>
+                <div class="stat-label">ממוצע קלוריות 3 ימים אחרונים</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="lastDaysAvgWeight">--</div>
+                <div class="stat-label">ממוצע משקל 3 ימים אחרונים</div>
+            </div>
+        </div>
+        
+        <div class="apps-grid">
+            <!-- Body Metrics Tracker -->
+            <div class="app-card">
+                <div class="app-icon">⚖️</div>
+                <div class="app-title">מעקב מדדי גוף</div>
+                <div class="app-description">
+                    מעקב מקיף אחר משקל, שריר, שומן ונוזלים עם ניתוחים מתקדמים וממוצעים היסטוריים
+                </div>
+                <ul class="app-features">
+                    <li>טבלה הפוכה עם תאריכים בעמודות</li>
+                    <li>חישוב ממוצעים היסטוריים</li>
+                    <li>חישוב פערים ומגמות</li>
+                    <li>ייצוא לאקסל עם תמיכה בעברית</li>
+                    <li>סנכרון עם Google Sheets</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="index.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Nutrition Tracker -->
+            <div class="app-card">
+                <div class="app-icon">🥗</div>
+                <div class="app-title">מעקב תזונה וכושר</div>
+                <div class="app-description">
+                    מעקב אחר קלוריות, מקרו-נוטריינטים וצעדים עם חישובים מתקדמים ומטרות מרובות
+                </div>
+                <ul class="app-features">
+                    <li>מעקב קלוריות, חלבון, פחמימות ושומן</li>
+                    <li>חישוב פחמימות נטו וקלוריות נטו</li>
+                    <li>השוואה למטרות מרובות (2000, 1450, 1175)</li>
+                    <li>שורת ממוצעים אוטומטית</li>
+                    <li>ייצוא נתונים מקיף</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="nutrition.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/nutrition.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- 3-Day Metrics Comparison -->
+            <div class="app-card">
+                <div class="app-icon">📊</div>
+                <div class="app-title">ניתוח מדדים 3 ימים</div>
+                <div class="app-description">
+                    ניתוח מתקדם של מדדי גוף עם ממוצעים של 3 ימים, גרפים וצבעי סטטוס
+                </div>
+                <ul class="app-features">
+                    <li>השוואת תאריך נבחר לממוצע 3 ימים</li>
+                    <li>גרפים דינמיים למשקל, שומן ושריר</li>
+                    <li>צבעי סטטוס (ירוק/אדום) לשינויים</li>
+                    <li>בחירת תאריך מותאמת אישית</li>
+                    <li>ניתוח מגמות ויזואלי</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="3-day-metrics.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/3-day-metrics.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Daily Nutrition Targets -->
+            <div class="app-card">
+                <div class="app-icon">🎯</div>
+                <div class="app-title">תכנון תזונתי יומי</div>
+                <div class="app-description">
+                    כלי תכנון תזונתי מתקדם עם חלונות זמן מרובים וניתוחים צולבים
+                </div>
+                <ul class="app-features">
+                    <li>חלונות זמן מרובים (3, 4, 5 ימים)</li>
+                    <li>תצוגה צד-בצד של כל החלונות</li>
+                    <li>פסי התקדמות עם צבעי סטטוס</li>
+                    <li>ממוצעים צולבים בין חלונות</li>
+                    <li>תכנון תזונתי חכם</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="daily-nutrition-targets.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/daily-nutrition-targets%20-%20Full%20with%20all%20of%20the%20information%20before%20deletion%20of%20parts" class="app-link" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);" target="_blank">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Weight Analysis by Windows -->
+            <div class="app-card">
+                <div class="app-icon">📈</div>
+                <div class="app-title">ניתוח משקל לפי חלונות</div>
+                <div class="app-description">
+                    ניתוח מתקדם של מגמות משקל עם חלונות זמן לא חופפים לזיהוי דפוסים והתקדמות
+                </div>
+                <ul class="app-features">
+                    <li>חלונות זמן מרובים (3, 5, 7, 9, 14 ימים)</li>
+                    <li>ממוצעים לא חופפים עם דלתא</li>
+                    <li>ניתוח מגמות בשלבים נפרדים</li>
+                    <li>השוואה בין חלונות עוקבים</li>
+                    <li>זיהוי דפוסי התקדמות</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="weight-analysis-by-windows.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/weight-analysis-by-windows.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Weight Summary by Windows -->
+            <div class="app-card">
+                <div class="app-icon">📊</div>
+                <div class="app-title">סיכום משקל לפי חלונות</div>
+                <div class="app-description">
+                    סקירה מקיפה של התקדמות המשקל בכל חלונות הזמן עם כרטיסים וסיכומים
+                </div>
+                <ul class="app-features">
+                    <li>תצוגת כרטיסים לכל חלון זמן</li>
+                    <li>סיכום 4 חלונות אחרונים לכל גודל</li>
+                    <li>ממוצע שינוי ליום ולחלון</li>
+                    <li>שינוי כולל ממוצע</li>
+                    <li>ניתוח ויזואלי מקיף</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="weight-summary-by-windows.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/weight-summary-by-windows.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Nutrition Goals Summary -->
+            <div class="app-card">
+                <div class="app-icon">📊</div>
+                <div class="app-title">סיכום יעדי תזונה</div>
+                <div class="app-description">
+                    ניתוח הצלחה של יעדי תזונה לאורך תקופות זמן שונות עם אחוזי הצלחה ומגמות
+                </div>
+                <ul class="app-features">
+                    <li>ניתוח הצלחה לפי תקופות (3 ימים, שבוע, חודש, כל הזמן)</li>
+                    <li>אחוזי הצלחה לכל יעד תזונתי</li>
+                    <li>פסי התקדמות ויזואליים</li>
+                    <li>מעקב מגמות לאורך זמן</li>
+                    <li>ניתוח יעדים מרובים</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="nutrition-goals-summary.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/nutrition-goals-summary.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Nutrition Goals Overview -->
+            <div class="app-card">
+                <div class="app-icon">📈</div>
+                <div class="app-title">סקירת יעדי תזונה</div>
+                <div class="app-description">
+                    סקירה מקיפה של כל יעדי התזונה בכל תקופות הזמן בתצוגת טבלה קומפקטית
+                </div>
+                <ul class="app-features">
+                    <li>תצוגת טבלה עם כל התקופות</li>
+                    <li>אחוזי הצלחה וספירה מדויקת</li>
+                    <li>תצוגה קומפקטית ויעילה</li>
+                    <li>השוואה מהירה בין תקופות</li>
+                    <li>ניתוח יעדים מרובים</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="nutrition-goals-overview.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/nutrition-goals-overview.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Nutrition Goals Period Comparison -->
+            <div class="app-card">
+                <div class="app-icon">⚖️</div>
+                <div class="app-title">השוואת תקופות יעדי תזונה</div>
+                <div class="app-description">
+                    השוואה בין תקופות עוקבות של 3 ימים לניתוח מגמות והתקדמות ביעדי התזונה
+                </div>
+                <ul class="app-features">
+                    <li>השוואה בין תקופות עוקבות</li>
+                    <li>ניתוח שינויי הצלחה</li>
+                    <li>מגמות התקדמות ויזואליות</li>
+                    <li>סטטיסטיקות מפורטות</li>
+                    <li>ניתוח יעדים מרובים</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="nutrition-goals-period-comparison.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/nutrition-goals-period-comparison.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Real Maintenance Calculator -->
+            <div class="app-card">
+                <div class="app-icon">🔬</div>
+                <div class="app-title">מחשבון תחזוקה אמיתית</div>
+                <div class="app-description">
+                    חישוב קלוריות תחזוקה אמיתיות על בסיס שינויי משקל, צריכת קלוריות וצעדים
+                </div>
+                <ul class="app-features">
+                    <li>חישוב תחזוקה אמיתית לפי נוסחה מתקדמת</li>
+                    <li>חלונות זמן מרובים (3, 5, 7, 9, 14 ימים)</li>
+                    <li>ניתוח ירידת משקל וקלוריות מצעדים</li>
+                    <li>סיכום סטטיסטיקות מקיף</li>
+                    <li>ניתוח מגמות תזונתיות</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="real-maintenance-calculator.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/real-maintenance-calculator.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Maintenance History Table -->
+            <div class="app-card">
+                <div class="app-icon">📋</div>
+                <div class="app-title">טבלת היסטוריית תחזוקה</div>
+                <div class="app-description">
+                    טבלה מקיפה של 5 חישובי תחזוקה אחרונים לכל חלון זמן עם ממוצעים
+                </div>
+                <ul class="app-features">
+                    <li>טבלה עם 5 חישובים אחרונים לכל חלון</li>
+                    <li>ממוצעים לפי שורות ועמודות</li>
+                    <li>ממוצע כולל של כל הנתונים</li>
+                    <li>צבעי סטטוס לפי רמות תחזוקה</li>
+                    <li>ניתוח מגמות היסטורי</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="maintenance-history-table.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/maintenance-history-table.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- TDEE Base Calculator -->
+            <div class="app-card">
+                <div class="app-icon">⚡</div>
+                <div class="app-title">מחשבון TDEE Base</div>
+                <div class="app-description">
+                    חישוב TDEE Base אוטומטי באמצעות שיטת השוואת בלוקים עם נתונים מ-Google Sheets
+                </div>
+                <ul class="app-features">
+                    <li>חישוב אוטומטי מ-Google Sheets</li>
+                    <li>תמיכה ב-14 ו-18 ימים</li>
+                    <li>שיטת השוואת בלוקים מתקדמת</li>
+                    <li>חישוב גירעון קלורי יומי</li>
+                    <li>ניתוח קלוריות צעדים</li>
+                    <li>סיכום ויזואלי מקיף</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="TDEE_Base_Calculator.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/TDEE_Base_Calculator.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Custom Nutrition Targets -->
+            <div class="app-card">
+                <div class="app-icon">🎯</div>
+                <div class="app-title">יעדי תזונה מותאמים אישית</div>
+                <div class="app-description">
+                    מחשבון יעדי תזונה מותאם אישית עם קלוריות נטו, חלונות זמן מרובים וניתוחים מתקדמים
+                </div>
+                <ul class="app-features">
+                    <li>יעדים מותאמים אישית (1590 קלוריות, 165 חלבון)</li>
+                    <li>חישוב קלוריות נטו (אוכל - צעדים)</li>
+                    <li>חלונות זמן מרובים (3, 4, 5 ימים)</li>
+                    <li>פסי התקדמות עם צבעי סטטוס</li>
+                    <li>ממוצעים צולבים בין חלונות</li>
+                    <li>תצוגה מותאמת אישית</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="custom-nutrition-targets.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/custom-nutrition-targets.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Custom Nutrition Goals Overview -->
+            <div class="app-card">
+                <div class="app-icon">📊</div>
+                <div class="app-title">סקירת יעדי תזונה מותאמים אישית</div>
+                <div class="app-description">
+                    סקירה מקיפה של יעדי תזונה מותאמים אישית בכל תקופות הזמן עם הגדרות גמישות
+                </div>
+                <ul class="app-features">
+                    <li>יעדים מותאמים אישית (צעדים, קלוריות, חלבון, שומן, פחמימות)</li>
+                    <li>תצוגת טבלה עם כל התקופות</li>
+                    <li>אחוזי הצלחה וספירה מדויקת</li>
+                    <li>הגדרת יעדים דינמית</li>
+                    <li>ניתוח יעדים מרובים</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="custom-nutrition-goals-overview.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/custom-nutrition-goals-overview.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Custom Nutrition Goals Period Comparison -->
+            <div class="app-card">
+                <div class="app-icon">⚖️</div>
+                <div class="app-title">השוואת תקופות יעדי תזונה מותאמים אישית</div>
+                <div class="app-description">
+                    השוואה בין תקופות עוקבות של 3 ימים עם יעדי תזונה מותאמים אישית לניתוח מגמות והתקדמות
+                </div>
+                <ul class="app-features">
+                    <li>יעדים מותאמים אישית (צעדים, קלוריות, חלבון, שומן, פחמימות)</li>
+                    <li>השוואה בין תקופות עוקבות</li>
+                    <li>ניתוח שינויי הצלחה</li>
+                    <li>מגמות התקדמות ויזואליות</li>
+                    <li>סטטיסטיקות מפורטות</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="custom-nutrition-goals-period-comparison.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/custom-nutrition-goals-period-comparison.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+            
+            <!-- Targets vs Actual Nutrition -->
+            <div class="app-card">
+                <div class="app-icon">📊</div>
+                <div class="app-title">יעדים מול בפועל - תזונה</div>
+                <div class="app-description">
+                    השוואת יעדי תזונה מול צריכה בפועל בחלונות זמן שונים עם חישובי פערים וירידת משקל
+                </div>
+                <ul class="app-features">
+                    <li>יעדים מותאמים אישית (קלוריות, נטו, חלבון, שומן, פחמימות, צעדים)</li>
+                    <li>חלונות זמן מרובים (3, 5, 7, 9, 14 ימים)</li>
+                    <li>סה"כ צריכה מול יעדים מצטברים</li>
+                    <li>חישוב פער קלוריות נטו</li>
+                    <li>חישוב ירידת משקל צפויה</li>
+                </ul>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <a href="targets-vs-actual-nutrition.html" class="app-link" style="flex: 1; background: linear-gradient(45deg, #4CAF50, #45a049);">📁 קובץ מקומי</a>
+                    <a href="https://liornim.github.io/body-metrics-tracker/targets-vs-actual-nutrition.html" class="app-link" target="_blank" style="flex: 1; background: linear-gradient(45deg, #2196F3, #1976D2);">🌐 גרסה מקוונת</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <h3>🚀 מערכת מתקדמת למעקב בריאות</h3>
+            <p>
+                המערכת כוללת 16 אפליקציות מתמחות המאפשרות מעקב מקיף אחר מדדי גוף ותזונה. 
+                כל האפליקציות תומכות בעברית, מותאמות למובייל ומסנכרנות עם Google Sheets.
+                המערכת כוללת ניתוחים מתקדמים, גרפים, חישובים אוטומטיים וייצוא נתונים.
+            </p>
+            <p style="margin-top: 15px; font-size: 0.9rem; opacity: 0.7;">
+                💡 טיפ: התחל עם "מעקב מדדי גוף" למדידות יומיות, ואז השתמש ב"מעקב תזונה" לנתונים תזונתיים
+            </p>
+            <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px; text-align: center;">
+                <h4 style="margin-bottom: 15px; color: white;">📊 גישה ישירה לנתונים</h4>
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 15px;">
+                    <a href="https://docs.google.com/spreadsheets/d/1YFL1OMugoQOTQqBOQLIq44D8aDqB5gRr4To1WYKJ8io/edit?gid=0#gid=0" 
+                       target="_blank" 
+                       style="display: inline-block; background: linear-gradient(45deg, #FF6B6B, #4ECDC4); color: white; padding: 12px 25px; text-decoration: none; border-radius: 25px; font-weight: bold; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                        📈 פתח Google Sheet
+                    </a>
+                </div>
+                <p style="margin-top: 10px; font-size: 0.8rem; opacity: 0.8;">
+                    גישה ישירה לגיליון הנתונים עם כל המדידות והתזונה
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load and display statistics
+        async function loadStatistics() {
+            try {
+                // Load nutrition data for calorie average
+                const nutritionResponse = await fetch('https://script.google.com/macros/s/AKfycbxm9p0ckreQ88HAqR-DZ_blJqyEhtm2GCQy_gXtvHyjXZULMdMgdWWFaIaFXfT-4ZT6/exec?action=getNutrition');
+                const nutritionData = await nutritionResponse.json();
+                
+                if (nutritionData.success && nutritionData.data && nutritionData.data.length >= 3) {
+                    // Calculate last 3 days calorie average
+                    const last3Days = nutritionData.data.slice(0, 3);
+                    const calorieSum = last3Days.reduce((sum, row) => sum + (parseFloat(row[1]) || 0), 0);
+                    const calorieAvg = Math.round(calorieSum / 3);
+                    document.getElementById('last3DaysCalorieAvg').textContent = calorieAvg;
+                    
+                    // Calculate last 3 days protein average (protein is at index 4 in nutrition data)
+                    const proteinSum = last3Days.reduce((sum, row) => sum + (parseFloat(row[4]) || 0), 0);
+                    const proteinAvg = (proteinSum / 3).toFixed(1);
+                    document.getElementById('last3DaysProteinAvg').textContent = proteinAvg + ' גרם';
+                }
+                
+                // Load body metrics data for weight average
+                const bodyMetricsResponse = await fetch('https://script.google.com/macros/s/AKfycbxm9p0ckreQ88HAqR-DZ_blJqyEhtm2GCQy_gXtvHyjXZULMdMgdWWFaIaFXfT-4ZT6/exec?action=get');
+                const bodyMetricsData = await bodyMetricsResponse.json();
+                
+                if (bodyMetricsData.success && bodyMetricsData.data && bodyMetricsData.data.length >= 3) {
+                    // Calculate last 3 days weight average from גיליון1, column משקל (ק״ג) which is index 1
+                    const last3Days = bodyMetricsData.data.slice(0, 3);
+                    const weightSum = last3Days.reduce((sum, row) => sum + (parseFloat(row[1]) || 0), 0);
+                    const weightAvg = (weightSum / 3).toFixed(2);
+                    document.getElementById('lastDaysAvgWeight').textContent = weightAvg + ' ק"ג';
+                }
+                
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+                // Keep the default "--" values if there's an error
+            }
+        }
+        
+        // Load statistics when page loads
+        document.addEventListener('DOMContentLoaded', loadStatistics);
+    </script>
+</body>
+</html>
